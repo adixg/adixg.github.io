@@ -1,2 +1,2 @@
 Visit my website!
-<br />https://adixg.github.io/
+<br />https://adityaghosh.dev/
