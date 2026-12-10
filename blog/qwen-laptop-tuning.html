@@ -19,16 +19,12 @@
       <h2 class="window-title">▤ BLOG/QWEN-LAPTOP-TUNING.TXT <span>×</span></h2>
       <div class="blog-article">
 <!-- Editable source for blog/qwen-laptop-tuning.html. -->
-<h1 id="i-got-a-35b-coding-model-to-50-tokenss-on-an-8-gb-laptop-gpu">I
-got a 35B coding model to 50+ tokens/s on an 8 GB laptop GPU</h1>
+<h1 id="i-got-a-35b-coding-model-to-50-tokenss-on-an-8-gb-laptop-gpu">I got a 35B coding model to 50+ tokens/s on an 8 GB laptop GPU</h1>
 <p class="dek">
-Measuring where the time actually went: expert formats, P- and E-cores,
-speculative drafts that help code but not prose, and a lot of ideas that
-didn’t work.
+Measuring where the time actually went: expert formats, P- and E-cores, speculative drafts that help code but not prose, a GPU waiting on Windows, and a lot of ideas that didn’t work.
 </p>
 <p class="blog-meta">
-PROJECT LOG · LLM INFERENCE · LLAMA.CPP / MIXTURE OF EXPERTS / CPU
-OFFLOAD · UPDATED 2026-12-09
+PROJECT LOG · LLM INFERENCE · LLAMA.CPP / MIXTURE OF EXPERTS / CPU OFFLOAD · 2026-12-10
 </p>
 <nav class="blog-index" aria-label="Article index">
 <h2>
@@ -45,8 +41,7 @@ Index
 <a href="#steps">The speed-up, step by step</a>
 </li>
 <li>
-<a href="#formats">Expert formats: the CPU was unpacking, not
-waiting</a>
+<a href="#formats">Expert formats: the CPU was unpacking, not waiting</a>
 </li>
 <li>
 <a href="#patch">A small llama.cpp patch for P- and E-cores</a>
@@ -61,10 +56,16 @@ waiting</a>
 <a href="#windows-paging">The slowdown that was Windows, not the CPU</a>
 </li>
 <li>
-<a href="#hot-experts">Hot experts on the GPU, and the conversations agents switch between</a>
+<a href="#hot-experts">Hot experts on the GPU, and a bug in my own cache</a>
 </li>
 <li>
-<a href="#update-1209">Two more days of tests: a bug, a handoff, and a lot of no</a>
+<a href="#handoff">The GPU was waiting at every handoff</a>
+</li>
+<li>
+<a href="#other-quant">A better quantization, measured</a>
+</li>
+<li>
+<a href="#setups">The five setups I actually use</a>
 </li>
 <li>
 <a href="#dead-ends">What didn’t work</a>
@@ -74,16 +75,16 @@ waiting</a>
 </li>
 </ol>
 </nav>
-<p>I wanted a local coding model that actually feels usable on a gaming
-laptop: an RTX 4060 with 8 GB of VRAM, an i7-13650HX (6 P-cores, 8
-E-cores) and 24 GB of DDR5-4800. I started at 3.3 tokens/s and ended at
-about 50 tokens/s of plain writing, and 73–83 tokens/s when the model
-edits code, with prompt reading around 1,200 tokens/s at a 64K context.
-Nothing here needed new hardware. The interesting part was how often my
-first guess about the bottleneck was wrong.</p>
-<p>Where it ended up (same-session runs, Balanced power mode, a browser
-open; llama.cpp b12651 for Qwen3.6, b12973 for Qwen4):</p>
+<p>I wanted a local coding model that actually feels usable on a gaming laptop: an RTX 4060 with 8 GB of VRAM, an i7-13650HX (6 P-cores, 8 E-cores) and 24 GB of DDR5-4800. Starting from about 11 tokens/s with Qwen3.6-35B-A3B in its first setup, I ended at about 50 tokens/s of plain writing, and 73–83 tokens/s when the model edits code, with prompt reading around 1,200 tokens/s at a 64K context. Nothing here needed new hardware. The interesting part was how often my first guess about the bottleneck was wrong.</p>
+<p>Where it ended up (same-session runs, Balanced power mode, a browser open; llama.cpp b12651 for Qwen3.6, b12973 for Qwen4):</p>
 <table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>Setup</th>
@@ -94,95 +95,59 @@ open; llama.cpp b12651 for Qwen3.6, b12973 for Qwen4):</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd"><td>Qwen3.6-35B-A3B (MTP + n-gram drafts)</td><td>50–53 tok/s</td><td>70–78 tok/s</td><td>1,230–1,330 tok/s</td><td>64K</td></tr>
-<tr class="even"><td>Qwen4-35B-A3B</td><td>33–37 tok/s</td><td>65–79 tok/s</td><td>1,000–1,180 tok/s</td><td>64K</td></tr>
-<tr class="odd"><td>Qwen4-35B-A3B, hot experts on the GPU</td><td>30–37 tok/s</td><td>97–117 tok/s</td><td>900–1,120 tok/s</td><td>64K</td></tr>
+<tr class="odd">
+<td>Qwen3.6-35B-A3B (MTP + n-gram drafts)</td>
+<td>50–53 tok/s</td>
+<td>70–78 tok/s</td>
+<td>1,230–1,330 tok/s</td>
+<td>64K</td>
+</tr>
+<tr class="even">
+<td>Qwen4-35B-A3B</td>
+<td>33–37 tok/s</td>
+<td>65–79 tok/s</td>
+<td>1,000–1,180 tok/s</td>
+<td>64K</td>
+</tr>
+<tr class="odd">
+<td>Qwen4-35B-A3B, hot experts on the GPU</td>
+<td>30–37 tok/s</td>
+<td>97–117 tok/s</td>
+<td>900–1,120 tok/s</td>
+<td>64K</td>
+</tr>
 </tbody>
 </table>
-<p>Since December 9 the plain Qwen4 setup also hides the GPU–CPU handoff, which makes its code edits about 11% faster (see <a href="#update-1209">Two more days of tests</a>).</p>
+<p>The plain Qwen4 setup gets about 11% more on code edits from the handoff patch <a href="#handoff">described below</a>, and <a href="#setups">the five setups</a> I use day to day are listed near the end.</p>
 <p><a id="constraint"></a></p>
 <h2 id="the-constraint-8-gb-of-vram">The constraint: 8 GB of VRAM</h2>
-<p>A dense 27B model doesn’t fit in 8 GB at 4 bits, so half its layers
-run from system RAM and every token reads all 27B parameters: 3.3
-tokens/s. A mixture-of-experts model like Qwen3.6-35B-A3B has 35B
-parameters but only uses 8 of 256 experts per layer for each token
-(about 3B active). I keep attention, the shared experts and the output
-layer on the GPU, and let 35 of the 41 layers keep their experts in RAM
-(<code>--n-cpu-moe 35</code>).</p>
-<p>The cost is the back-and-forth: for each of those 35 layers, the GPU
-sends the hidden state to the CPU, the CPU runs the 8 chosen experts,
-and the result comes back. Most of the tuning below is about making that
-CPU half cheaper.</p>
+<p>Qwen3.6-35B-A3B and Qwen4-35B-A3B are mixture-of-experts models: 35B parameters, but each token only uses 8 of 256 experts per layer (about 3B active). Even at 3 to 4 bits the whole model is far bigger than 8 GB. I keep attention, the shared experts and the output layer on the GPU, and let 35 of the 41 layers keep their experts in RAM (<code>--n-cpu-moe 35</code>).</p>
+<p>RAM was the second constraint. I keep Firefox open all the time, so with Windows, the browser and the usual apps running, only 10–15 GB of the 24 GB was free before a model loaded, and the CPU experts alone need about 13 GB that can’t be paged out. Every setting below had to fit in that budget with the browser open, and several ideas that work on 32 GB machines failed here for exactly that reason.</p>
+<p>The cost is the back-and-forth: for each of those 35 layers, the GPU sends the hidden state to the CPU, the CPU runs the 8 chosen experts, and the result comes back. Most of the tuning below is about making that CPU half cheaper.</p>
 <p><a id="measuring"></a></p>
 <h2 id="how-i-measured">How I measured</h2>
-<p>Run-to-run noise on a laptop was 5–30% depending on temperature, open
-apps and the power mode, so every change ran as control, candidate,
-control in the same session, with medians of at least six samples. I
-computed a bandwidth ceiling first (bytes read per token divided by
-memory bandwidth, about 75–84 tokens/s with two MTP drafts), and checked
-quality with KL divergence against the unmodified model plus a
-needle-in-a-haystack test.</p>
-<p>Later I added a code-editing benchmark (rewrite a 234-line Python
-file with small changes, and edit one function), because speculative
-drafting moves code edits and plain writing in opposite directions.</p>
+<p>Run-to-run noise on a laptop was 5–30% depending on temperature, open apps and the power mode, so every change ran as control, candidate, control in the same session, with medians of at least six samples. I computed a bandwidth ceiling first (bytes read per token divided by memory bandwidth, about 75–84 tokens/s with two MTP drafts), and checked quality with KL divergence against the unmodified model plus a needle-in-a-haystack test.</p>
+<p>Later I added a code-editing benchmark (rewrite a 234-line Python file with small changes, and edit one function), because speculative drafting moves code edits and plain writing in opposite directions.</p>
 <p><a id="steps"></a></p>
 <h2 id="the-speed-up-step-by-step">The speed-up, step by step</h2>
 <figure class="blog-figure">
-<img src="../assets/qwen-laptop-speed-steps.png?v=1" alt="Bar chart of writing speed after each change, from 3.3 tokens per second for a dense 27B model to 54 for Qwen3.6 with all changes, and 80 on code edits with n-gram drafting">
+<img src="../assets/qwen36-speed-steps.svg?v=1" alt="Bar chart of Qwen3.6-35B-A3B writing speed after each change, from 11 tokens per second in the first setup to 54 with all changes, and 80 on code edits with n-gram drafting">
 <figcaption>
-Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060
-Laptop, 8 GB).
+Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060 Laptop, 8 GB).
 </figcaption>
 </figure>
-<p>The two biggest jumps were choosing a mixture-of-experts model and
-giving it every physical core. Everything after that was smaller,
-measured steps. Prompt reading improved separately: llama.cpp copies the
-CPU-side experts to the GPU once per batch, so raising the batch from
-512 to 3,072 tokens took it from about 350 to about 1,200 tokens/s. That
-only fit at 64K context after switching the KV cache to 8 bits.</p>
+<p>The biggest jump was giving the CPU experts every physical core. Everything after that was smaller, measured steps. Prompt reading improved separately: llama.cpp copies the CPU-side experts to the GPU once per batch, so raising the batch from 512 to 3,072 tokens took it from about 350 to about 1,200 tokens/s. That only fit at 64K context after switching the KV cache to 8 bits.</p>
 <p><a id="formats"></a></p>
-<h2 id="expert-formats-the-cpu-was-unpacking-not-waiting">Expert
-formats: the CPU was unpacking, not waiting</h2>
-<p>Writing kept speeding up all the way to 14 threads, which a
-memory-bound workload wouldn’t do. The culprit was the format: Unsloth’s
-smaller GGUFs store experts in <code>IQ</code> formats, which decode
-through lookup tables that are cheap on a GPU and slow on a CPU.
-Converting only the expert tensors to
-<code>Q3_K</code>/<code>Q4_K</code> with
-<code>llama-quantize --allow-requantize</code> and Unsloth’s importance
-matrix gave about +20% on Qwen3.6 and +16% on Qwen4.</p>
-<p>The quality cost was small: KL divergence 0.044–0.046 against the
-original file, 92.5–92.9% of next tokens unchanged, perplexity within
-1%, and 6/6 on the needle test at 32K and 60K tokens. I uploaded both
-converted files to Hugging Face: <a
-href="https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF">Qwen4</a>
-and <a
-href="https://huggingface.co/nanashix74/Qwen3.6-35B-A3B-UD-IQ4_XS-Kquant-experts-GGUF">Qwen3.6</a>.</p>
+<h2 id="expert-formats-the-cpu-was-unpacking-not-waiting">Expert formats: the CPU was unpacking, not waiting</h2>
+<p>Writing kept speeding up all the way to 14 threads, which a memory-bound workload wouldn’t do. The culprit was the format: Unsloth’s smaller GGUFs store experts in <code>IQ</code> formats, which decode through lookup tables that are cheap on a GPU and slow on a CPU. Converting only the expert tensors to <code>Q3_K</code>/<code>Q4_K</code> with <code>llama-quantize --allow-requantize</code> and Unsloth’s importance matrix gave about +20% on Qwen3.6 and +16% on Qwen4.</p>
+<p>The quality cost was small: KL divergence 0.044–0.046 against the original file, 92.5–92.9% of next tokens unchanged, perplexity within 1%, and 6/6 on the needle test at 32K and 60K tokens. I uploaded both converted files to Hugging Face: <a href="https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF">Qwen4</a> and <a href="https://huggingface.co/nanashix74/Qwen3.6-35B-A3B-UD-IQ4_XS-Kquant-experts-GGUF">Qwen3.6</a>.</p>
 <p><a id="patch"></a></p>
-<h2 id="a-small-llama.cpp-patch-for-p--and-e-cores">A small llama.cpp
-patch for P- and E-cores</h2>
-<p>With 14 threads on a CPU with 6 fast and 8 slow cores, every MoE
-layer ended with the fast threads waiting. When only one token is being
-generated, llama.cpp gives each thread a fixed slice of every expert’s
-rows, so the E-core threads always finish last. I wrote a 60-line patch
-to <code>ggml_compute_forward_mul_mat_id</code> that puts all active
-experts’ rows into one shared work queue for small batches, so whichever
-thread is free takes the next chunk. Each row is still computed by the
-same function, so the output is bit-identical.</p>
-<p>It gave +8–15% writing speed on Qwen3.6 and +6–20% on Qwen4, but only
-after the expert conversion. With the original <code>IQ</code> formats
-it was 5% slower, because the extra coordination outweighed the per-row
-work.</p>
+<h2 id="a-small-llama.cpp-patch-for-p--and-e-cores">A small llama.cpp patch for P- and E-cores</h2>
+<p>With 14 threads on a CPU with 6 fast and 8 slow cores, every MoE layer ended with the fast threads waiting. When only one token is being generated, llama.cpp gives each thread a fixed slice of every expert’s rows, so the E-core threads always finish last. I wrote a 60-line patch to <code>ggml_compute_forward_mul_mat_id</code> that puts all active experts’ rows into one shared work queue for small batches, so whichever thread is free takes the next chunk. Each row is still computed by the same function, so the output is bit-identical.</p>
+<p>It gave +8–15% writing speed on Qwen3.6 and +6–20% on Qwen4, but only after the expert conversion. With the original <code>IQ</code> formats it was 5% slower, because the extra coordination outweighed the per-row work.</p>
 <p><a id="ngram"></a></p>
-<h2 id="code-edits-short-n-gram-drafts-nearly-doubled-them">Code edits:
-short n-gram drafts nearly doubled them</h2>
-<p>A coding agent spends a lot of time re-typing code it has already
-read. N-gram drafting exploits that: it proposes the next tokens by
-copying from earlier in the prompt, and the model checks them in one
-pass. My first try failed because llama.cpp’s defaults draft 48–64
-tokens at once, and with experts in RAM every rejected long draft drags
-in dozens of experts for nothing. Capping drafts at 4–16 tokens fixed
-it:</p>
+<h2 id="code-edits-short-n-gram-drafts-nearly-doubled-them">Code edits: short n-gram drafts nearly doubled them</h2>
+<p>A coding agent spends a lot of time re-typing code it has already read. N-gram drafting exploits that: it proposes the next tokens by copying from earlier in the prompt, and the model checks them in one pass. My first try failed because llama.cpp’s defaults draft 48–64 tokens at once, and with experts in RAM every rejected long draft drags in dozens of experts for nothing. Capping drafts at 4–16 tokens fixed it:</p>
 <pre><code>--spec-type ngram-mod --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 16</code></pre>
 <table>
 <colgroup>
@@ -226,92 +191,104 @@ it:</p>
 </tr>
 </tbody>
 </table>
-<p>On fresh text the n-gram drafter rarely finds anything to propose, so
-plain writing barely moves.</p>
+<p>On fresh text the n-gram drafter rarely finds anything to propose, so plain writing barely moves.</p>
 <p><a id="qwen4"></a></p>
 <h2 id="the-same-recipe-on-qwen4">The same recipe on Qwen4</h2>
-<p>Qwen4-35B-A3B came out on December 3. The same steps (expert
-conversion, the patch, a 3,072-token batch, short n-gram drafts) took it
-from about 28 to 34–36 tokens/s of plain writing and about 70 on code
-edits at 64K context. On my 30-task coding benchmark (3 attempts each,
-thinking on), it scored 88.9% against Qwen3.6’s 90.0%, a statistical
-tie, but it thinks about 60% less, so it finishes hard tasks about 2.3×
-sooner.</p>
+<p>Qwen4-35B-A3B came out on December 3. The same steps (expert conversion, the patch, a 3,072-token batch, short n-gram drafts) took it from about 28 to 34–36 tokens/s of plain writing and about 70 on code edits at 64K context. On my 30-task coding benchmark (3 attempts each, thinking on), it scored 88.9% against Qwen3.6’s 90.0%, a statistical tie, but it thinks about 60% less, so it finishes hard tasks about 2.3× sooner.</p>
+<p>One thing didn’t carry over: Qwen4’s built-in MTP draft layer has its own full set of experts, so MTP drafting needs about 1.28 GB of extra VRAM at the large batch size. It only fits at 64K context with three more expert layers on the CPU and a 2,048-token batch, which makes writing after a long context about 15% faster and prompt reading about 20% slower. That became a separate setup for long answers rather than the default.</p>
 <p><a id="windows-paging"></a></p>
 <h2 id="the-slowdown-that-was-windows-not-the-cpu">The slowdown that was Windows, not the CPU</h2>
-<p>Profiling showed the GPU sitting idle about two thirds of each token,
-waiting for the CPU experts. One layer’s expert work took about 690
-microseconds inside the server, yet the same work on the same weights
-took about 250 in a standalone benchmark, roughly what the RAM allows.
-Using Nsight Systems traces, a standalone benchmark of one layer’s
-expert work on the real weights, and Windows page-fault counters, I
-ruled out the kernels, thread count, synchronisation, CPU clocks and the
-power mode one by one. The cause was memory mapping: Windows kept
-trimming the model’s pages from the server’s working set and faulting
-them back in, 25,000 to 48,000 times a second. One flag,
-<code>--load-mode none</code>, copies the CPU experts into private
-memory instead. Prompt reading went up 19–28% on both models, with no
-extra RAM pressure.</p>
+<p>Profiling showed the GPU sitting idle about two thirds of each token, waiting for the CPU experts. One layer’s expert work took about 690 microseconds inside the server, yet the same work on the same weights took about 250 in a standalone benchmark, roughly what the RAM allows. Using Nsight Systems traces, a standalone benchmark of one layer’s expert work on the real weights, and Windows page-fault counters, I ruled out the kernels, thread count, synchronisation, CPU clocks and the power mode one by one. The cause was memory mapping: Windows kept trimming the model’s pages from the server’s working set and faulting them back in, 25,000 to 48,000 times a second. One flag, <code>--load-mode none</code>, copies the CPU experts into private memory instead. Prompt reading went up 19–28% on both models, with no extra RAM pressure.</p>
 <p><a id="hot-experts"></a></p>
-<h2 id="hot-experts-on-the-gpu">Hot experts on the GPU, and the conversations agents switch between</h2>
-<p>llama.cpp can only put whole layers of experts on the GPU, but a few
-experts in every layer do most of the work. I recorded which experts
-Qwen4 used on coding prompts, kept the 1,334 busiest in a 1.9 GB GPU
-cache that never changes, and freed their copies in RAM so the setup
-still fits beside a browser. Full-file code edits went from 65–79 to
-97–117 tokens/s, plain writing stayed the same, and the 30-task coding
-benchmark scored the same as before. It didn’t help Qwen3.6, whose
-experts are bigger and whose drafting module already takes the spare
-VRAM.</p>
+<h2 id="hot-experts-on-the-gpu-and-a-bug-in-my-own-cache">Hot experts on the GPU, and a bug in my own cache</h2>
+<p>llama.cpp can only put whole layers of experts on the GPU, but a few experts in every layer do most of the work. I recorded which experts Qwen4 used on coding prompts, kept the 1,334 busiest in a 1.9 GB GPU cache that never changes, and freed their copies in RAM so the setup still fits beside a browser. Full-file code edits went from 65–79 to 97–117 tokens/s, plain writing stayed the same, and the 30-task coding benchmark scored the same as before. It didn’t help Qwen3.6, whose experts are bigger and whose drafting module already takes the spare VRAM.</p>
 <figure class="blog-figure">
 <img src="../assets/qwen4-code-edit-steps.svg?v=1" alt="Bar chart of Qwen4 full-file code-edit speed: about 34 tokens per second for the stock file, about 72 with converted experts, the patch and n-gram drafts, and about 107 with hot experts on the GPU">
 <figcaption>
 Figure 2: Full-file code-edit speed on Qwen4-35B-A3B after each change.
 </figcaption>
 </figure>
-<p>Coding agents also switch between conversations: a side request for
-a title or a helper task pushes the main conversation out of the GPU,
-and coming back meant re-reading it, about 10 seconds per 10,000
-tokens. llama.cpp’s answer, a prompt cache in RAM, crashed the server
-on 24 GB. Two server slots sharing one KV pool fixed it instead:
-returning now takes 0.4 seconds, for 350 MB of extra VRAM.</p>
-<p><a id="update-1209"></a></p>
-<h2 id="two-more-days-of-tests">Two more days of tests: a bug, a handoff, and a lot of no</h2>
-<p>After publishing I ran another 30 or so tests overnight and the next day. Most of them said no, but two findings were worth the time.</p>
-<p><strong>A bug in my own hot-expert cache.</strong> With two server slots or n-gram drafting, several tokens go through the cache at once. When one of them needed an expert that wasn’t cached and no spare slot was left, the cache quietly swapped it in and evicted a cached expert, whose copy in RAM I had already freed to save memory. Greedy answers changed in 2 of 6 test prompts. The coding benchmark that passed earlier used one slot and no drafting, so it never hit the case. The fix copies an evicted expert back from the GPU into RAM before its slot is reused: 6 of 6 answers identical, same speed.</p>
-<p><strong>The GPU waits at every handoff, not at every launch.</strong> My earlier profile blamed about 190 microseconds per CUDA graph launch on Windows. Tracing at graph level instead of node level showed that two thirds of that was the profiler itself. The real cost is about 165 microseconds of GPU idle at each of the ~37 places per token where work passes between the GPU and the CPU experts: two small downloads with syncs, the upload of the result, then the launch, all one after another. A patch that queues the next GPU step behind a tiny gate kernel while the CPU experts are still running made full-file code edits 11% faster on Qwen4 in 4 of 4 runs, with identical answers. It deadlocks against MTP drafting and against the hot-expert cache when two slots are busy, so only the plain Qwen4 setup uses it.</p>
-<p>Smaller wins: Qwen3.6 got the two-slot setup too (returning to a conversation takes 0.4 seconds instead of 8.4), Qwen4 now fits MTP drafting at 64K context, and capping screenshots at 512 tokens made image reading about 40% faster without a wrong answer.</p>
-<p><strong>A better quantization isn’t automatically a better choice.</strong> IST Austria’s DAS Lab released a Qwen4 GGUF made with their GSQ-RCO method the same week. On my 30-task coding benchmark it scored 82% / 91% (thinking off / on) against 79% / 89% for my converted file, a gap within noise on 30 tasks. Its experts are all IQ formats, though, so full-file edits ran at about 40 tokens/s instead of 63–68. I kept mine.</p>
+<p>Coding agents also switch between conversations: a side request for a title or a helper task pushes the main conversation out of the GPU, and coming back meant re-reading it, about 10 seconds per 10,000 tokens. llama.cpp’s answer, a prompt cache in RAM, crashed the server on 24 GB. Two server slots sharing one KV pool fixed it instead: returning now takes 0.4 seconds, for 350 MB of extra VRAM. Qwen3.6 got the same treatment (8.4 seconds down to 0.4) at the cost of one more expert layer on the CPU.</p>
+<p>The two slots exposed a bug in my own cache. With two slots or n-gram drafting, several tokens go through the cache at once. When one of them needed an expert that wasn’t cached and no spare slot was left, the cache quietly swapped it in and evicted a cached expert, whose copy in RAM I had already freed. Greedy answers changed in 2 of 6 test prompts. The coding benchmark had missed it because it ran with one slot and no drafting. The fix copies an evicted expert back from the GPU into RAM before its slot is reused: 6 of 6 answers identical, at the same speed.</p>
+<p><a id="handoff"></a></p>
+<h2 id="the-gpu-was-waiting-at-every-handoff">The GPU was waiting at every handoff</h2>
+<p>Even with private memory, the GPU sat idle for part of every token. A first Nsight profile blamed about 190 microseconds per CUDA graph launch on Windows, but tracing at graph level instead of node level showed that two thirds of that was the profiler itself. The real cost was about 165 microseconds of GPU idle at each of the ~37 places per token where work passes between the GPU and the CPU experts: two small downloads with syncs, the upload of the result, then the launch, all one after another, about 7 ms per token.</p>
+<p>A third patch queues the next GPU step behind a tiny “gate” kernel while the CPU experts are still running, and opens the gate with a single 4-byte write when they finish. Full-file code edits got 11% faster on Qwen4 in 4 of 4 runs, with bit-identical answers. It deadlocks against MTP drafting and against the hot-expert cache when both slots are busy, so only the plain Qwen4 setup uses it.</p>
+<p>What’s left of a token is mostly hardware: about 13 ms of GPU work and 10 ms of CPU experts running close to the RAM’s bandwidth. The last ~2 ms is Qwen4 reading rows of an 11 GB n-gram table from the SSD at the start of each token when they aren’t cached, which only more free RAM would fix.</p>
+<p><a id="other-quant"></a></p>
+<h2 id="a-better-quantization-measured">A better quantization, measured</h2>
+<p>IST Austria’s DAS Lab published a Qwen4 GGUF made with their GSQ-RCO method, which claims no loss against the full-precision model on hard benchmarks. On my 30-task coding benchmark it scored 82% / 91% (thinking off / on) against 79% / 89% for my converted file, a gap within noise on 30 tasks, and its perplexity on my test text was slightly worse. Its experts are all <code>IQ</code> formats, though, so full-file edits ran at about 40 tokens/s instead of 63–68. For code edits on this laptop, the CPU-friendly format still wins.</p>
+<p><a id="setups"></a></p>
+<h2 id="the-five-setups-i-actually-use">The five setups I actually use</h2>
+<p>Each setup is one command that starts llama-server with its settings (thinking on by default). Only one runs at a time, since each uses nearly all 8 GB of VRAM. Speeds are in Balanced mode with Firefox open and move about ±15% between sessions.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Model</th>
+<th>What it does</th>
+<th>Writing / full-file edit / prompt reading (tok/s)</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="white-space:nowrap"><code>start-qwen</code></td>
+<td>Qwen3.6-35B-A3B</td>
+<td>experts of 36 layers on the CPU, MTP (3 drafts) plus n-gram drafts, two slots</td>
+<td>~50 / 70–80 / ~1,300</td>
+<td>fastest writing and prompt reading</td>
+</tr>
+<tr class="even">
+<td style="white-space:nowrap"><code>start-qwen-vision</code></td>
+<td>Qwen3.6-35B-A3B</td>
+<td>the same, plus the vision encoder on the CPU, images capped at 512 tokens (+0.9 GB RAM)</td>
+<td>same, 11–16 s per screenshot</td>
+<td>pasting screenshots and error dialogs</td>
+</tr>
+<tr class="odd">
+<td style="white-space:nowrap"><code>start-qwen4</code></td>
+<td>Qwen4-35B-A3B</td>
+<td>experts of 37 layers on the CPU, n-gram drafts, batch 4096, two slots, the handoff patch</td>
+<td>~33 / 65–80 / ~1,100</td>
+<td>agent work with long prompts, the all-rounder</td>
+</tr>
+<tr class="even">
+<td style="white-space:nowrap"><code>start-qwen4-hot</code></td>
+<td>Qwen4-35B-A3B</td>
+<td>all experts in RAM plus a 1.9 GB GPU cache of the 1,334 most used experts, n-gram drafts, two slots</td>
+<td>~33 / 95–115 / ~1,000</td>
+<td>editing code</td>
+</tr>
+<tr class="odd">
+<td style="white-space:nowrap"><code>start-qwen4-fast</code></td>
+<td>Qwen4-35B-A3B</td>
+<td>experts of 38 layers on the CPU, MTP (2 drafts) plus n-gram drafts, batch 2048, two slots</td>
+<td>~38 / ~60 / ~850</td>
+<td>long written answers</td>
+</tr>
+</tbody>
+</table>
+<p>On my coding benchmark the two models are about even (90% and 89% with thinking on), but Qwen4 thinks about 60% less, so hard tasks finish about twice as fast. Qwen3.6 writes faster and is the one set up for images. All five use a 64K context.</p>
+<p>With Firefox open, <code>start-qwen</code> peaks at about 15 GB of RAM in use (24 GB committed, counting the parts of the model file that stay on disk) and 7.4 GB of VRAM. Performance mode no longer changes these numbers much: <code>start-qwen</code> wrote at 50 tokens/s and <code>start-qwen4-hot</code> edited at 84–119 in both modes. Before the private-memory fix, Performance mode was 15–20% faster, because Windows’ paging was CPU work; now the CPU experts run at the speed of the RAM, which the power mode doesn’t change.</p>
 <p><a id="dead-ends"></a></p>
 <h2 id="what-didnt-work">What didn’t work</h2>
 <ul>
-<li><strong>llama.cpp’s MoE expert cache in its default, self-updating
-mode</strong> (<code>--moe-cache-mib</code>, 256 MB to 2.5 GB): no gain at
-any size, and prompt reading got 10–20% slower, because it kept swapping
-experts in and out. Filling it once from a usage profile and freezing it
-is what worked (above).</li>
-<li><strong>“All experts in RAM plus a 2.5 GB GPU cache”</strong>, a
-popular recipe for 8 GB cards: about half the speed of a plain layer
-split with 3-bit experts.</li>
-<li><strong>Overlapping the next layer’s expert copy with
-compute</strong>, a second patch I wrote: +8% prompt reading with free
-RAM, −7% with a browser open.</li>
-<li><strong>Higher process priority, MTP draft confidence thresholds,
-one-token MTP drafts:</strong> no gain or slower.</li>
-<li><strong>Locking the most-used experts in RAM</strong>
-(<code>VirtualLock</code>, 4–8 GB): halved the disk reads but gave only
-5–10%. The real fix was the private-memory flag above.</li>
-<li><strong>2-bit experts:</strong> about 45 tokens/s of writing, but KL
-divergence 0.177 and perplexity +6% after converting them to
-<code>Q2_K</code>. Not worth it for coding.</li>
-<li><strong>PolyStrata</strong>, a llama.cpp alternative that wrote
-20–30% faster in my first test: the whole edge was Qwen4’s built-in
-drafting on short code prompts. On prose and after long prompts it ran
-at about half llama.cpp’s speed.</li>
-<li><strong>The Strata engine</strong>, which beats llama.cpp by 2× on
-12–16 GB cards in community reports: it needs about 16 GB of free RAM
-for its expert arena, so on 24 GB it fell back to reading experts from
-disk at 9–11 tokens/s.</li>
+<li><strong>llama.cpp’s MoE expert cache in its default, self-updating mode</strong> (<code>--moe-cache-mib</code>, 256 MB to 2.5 GB): no gain at any size, and prompt reading got 10–20% slower, because it kept swapping experts in and out. Filling it once from a usage profile and freezing it is what worked (above).</li>
+<li><strong>“All experts in RAM plus a 2.5 GB GPU cache”</strong>, a popular recipe for 8 GB cards: about half the speed of a plain layer split with 3-bit experts.</li>
+<li><strong>Overlapping the next layer’s expert copy with compute</strong>, a second patch I wrote: +8% prompt reading with free RAM, −7% with a browser open.</li>
+<li><strong>Higher process priority, MTP draft confidence thresholds, one-token MTP drafts:</strong> no gain or slower.</li>
+<li><strong>Locking the most-used experts in RAM</strong> (<code>VirtualLock</code>, 4–8 GB): halved the disk reads but gave only 5–10%. The real fix was the private-memory flag above.</li>
+<li><strong>2-bit experts:</strong> about 45 tokens/s of writing, but KL divergence 0.177 and perplexity +6% after converting them to <code>Q2_K</code>. Not worth it for coding.</li>
+<li><strong>PolyStrata</strong>, a llama.cpp alternative that wrote 20–30% faster in my first test: the whole edge was Qwen4’s built-in drafting on short code prompts. On prose and after long prompts it ran at about half llama.cpp’s speed.</li>
+<li><strong>The Strata engine</strong>, which beats llama.cpp by 2× on 12–16 GB cards in community reports: it needs about 16 GB of free RAM for its expert arena, so on 24 GB it fell back to reading experts from disk at 9–11 tokens/s.</li>
 <li><strong>Using 7 of Qwen4’s 8 experts per token:</strong> about 15% faster and a KL divergence of only 0.033, but the coding benchmark fell from 79% / 89% to 71% / 77%.</li>
 <li><strong>Low reasoning effort on Qwen4:</strong> 83% vs 89% on the coding benchmark, for only 18% less time.</li>
 <li><strong>Hot experts plus MTP drafting:</strong> at 64K nothing fits, and at 32K the cache shrinks to 700 MB and loses to both alternatives.</li>
@@ -320,26 +297,18 @@ disk at 9–11 tokens/s.</li>
 <p><a id="lessons"></a></p>
 <h2 id="a-few-things-i-learned">A few things I learned</h2>
 <ul>
-<li><strong>Check the format of whatever runs on the CPU.</strong>
-<code>IQ</code> quants are great on GPUs and slow on CPUs.</li>
-<li><strong>Hybrid CPUs need dynamic work splitting.</strong> A static
-split is only as fast as the slowest core.</li>
-<li><strong>Measure code edits separately from prose.</strong>
-Speculative drafting can double one and slightly hurt the other.</li>
-<li><strong>Other people’s numbers rarely transfer.</strong> Almost
-every recipe that beat this setup in reports had 32 GB of RAM or more;
-on 24 GB, several made things slower.</li>
-<li><strong>When the standalone benchmark and the real run disagree,
-look at the operating system.</strong> The kernels were fine; Windows was
-paging the model behind my back.</li>
-<li><strong>Laptops need same-session controls.</strong> Heat and power
-modes moved results by up to 40%.</li>
-<li><strong>Benchmark the setup you actually use.</strong> One slot and no drafting hid a real bug for a day.</li>
+<li><strong>Check the format of whatever runs on the CPU.</strong> <code>IQ</code> quants are great on GPUs and slow on CPUs.</li>
+<li><strong>Hybrid CPUs need dynamic work splitting.</strong> A static split is only as fast as the slowest core.</li>
+<li><strong>Measure code edits separately from prose.</strong> Speculative drafting can double one and slightly hurt the other.</li>
+<li><strong>Other people’s numbers rarely transfer.</strong> Almost every recipe that beat this setup in reports had 32 GB of RAM or more; on 24 GB, several made things slower.</li>
+<li><strong>When the standalone benchmark and the real run disagree, look at the operating system.</strong> The kernels were fine; Windows was paging the model behind my back.</li>
+<li><strong>Laptops need same-session controls.</strong> Heat and power modes moved results by up to 40%.</li>
+<li><strong>Benchmark the setup you actually use.</strong> One slot and no drafting hid a real bug.</li>
 <li><strong>A small KL divergence can still cost real points.</strong> 0.033 looked harmless and cost 8–12 points on coding.</li>
 </ul>
-<p>All the scripts, the patch and the raw measurements are here:</p>
-<p><a
-href="https://github.com/adixg/qwen_laptop_tuning">github.com/adixg/qwen_laptop_tuning</a></p>
+<p>All the scripts, the patches and the raw measurements are here:</p>
+<p><a href="https://github.com/adixg/qwen_laptop_tuning">github.com/adixg/qwen_laptop_tuning</a></p>
+
         <div class="blog-actions">
           <a href="../index.html#projects">Back to projects</a>
           <a href="https://github.com/adixg/qwen_laptop_tuning" target="_blank" rel="noreferrer">View repository</a>

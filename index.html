@@ -102,12 +102,12 @@
             <a class="project-console" href="blog/qwen-laptop-tuning.html" aria-label="Read the 35B model on an 8 GB laptop GPU technical post">
               <small>LLAMA.CPP // RTX 4060 LAPTOP 8 GB</small>
               <b>35B MOE<br>ON AN 8 GB<br>LAPTOP GPU</b>
-              <span>3.3 &rarr; 50+ TOK/S<br>CODE EDITS ~80 TOK/S<br>P/E-CORE PATCH</span>
+              <span>11 &rarr; 50+ TOK/S<br>CODE EDITS ~80 TOK/S<br>P/E-CORE PATCH</span>
             </a>
             <div>
               <p class="project-kicker">LLM INFERENCE · PERFORMANCE ENGINEERING</p>
               <h3>35B Coding Models on an 8 GB Laptop GPU</h3>
-              <p>Tuned Qwen3.6-35B-A3B and Qwen4-35B-A3B in llama.cpp with experts offloaded to CPU, from 3.3 to 50+ tokens/s of writing and about 80 tokens/s on code edits, with every change measured against same-session controls and quality-checked with KL divergence.</p>
+              <p>Tuned Qwen3.6-35B-A3B and Qwen4-35B-A3B in llama.cpp with experts offloaded to CPU, from about 11 to 50+ tokens/s of writing and about 80 tokens/s on code edits, with every change measured against same-session controls and quality-checked with KL divergence.</p>
               <p>Re-quantized CPU-side experts from IQ to K-quants (+16&ndash;20%), wrote a llama.cpp patch that balances MoE work across P- and E-cores (+8&ndash;20%, bit-identical output), and tuned n-gram speculative drafting that nearly doubles code-edit speed.</p>
               <p class="tags">C · llama.cpp · ggml · CUDA · Mixture of Experts · Quantization · Speculative Decoding</p>
               <p class="item-links"><a href="blog/qwen-laptop-tuning.html">Read technical post</a><a href="https://github.com/adixg/qwen_laptop_tuning" target="_blank" rel="noreferrer">View repository</a><a href="https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF" target="_blank" rel="noreferrer">Models on Hugging Face</a></p>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" width="1320" height="820" role="img" aria-labelledby="t d">
+  <title id="t">Qwen3.6-35B-A3B writing speed: about 11 to about 54 tokens/s, about 80 on code edits</title>
+  <desc id="d">Warm writing speed on Qwen3.6-35B-A3B after each change: 11 tokens per second with 6 threads, 24.9 with 14 threads, 29.3 with gate/up experts converted to Q3_K, 35.1 with MTP drafting, 42 with down experts converted to Q4_K, 45 with batch 2048 and GPU sampling, 54 with the P/E-core balancing patch, and 80 on code edits with short n-gram drafts. Theoretical ceiling 75-84 tokens per second.</desc>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; }
+    .title { font-size: 28px; }
+    .sub, .note { font-size: 20px; fill: #666666; }
+    .lab { font-size: 20px; text-anchor: end; }
+    .val { font-size: 20px; }
+    .valb { font-size: 20px; font-weight: 700; }
+    .ceil { font-size: 20px; fill: #666666; text-anchor: middle; }
+  </style>
+  <rect width="1320" height="820" fill="#ffffff"/>
+  <text class="title" x="36" y="52">Qwen3.6-35B-A3B writing speed: about 11 to 54 tokens/s, about 80 on code edits</text>
+  <text class="sub" x="36" y="92">Warm writing speed after each change, tokens/s (each bar includes all changes above it)</text>
+  <rect x="1105" y="138" width="77" height="500" fill="#e8e8e8"/>
+  <text class="ceil" x="1144" y="124">ceiling 75-84</text>
+  <line x1="460" y1="138" x2="460" y2="708" stroke="#c9c9c9" stroke-width="2"/>
+  <text class="lab" x="440" y="174">Start: Qwen3.6-35B-A3B, 6 threads</text>
+  <path d="M460,150 h91 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-91 z" fill="#c4c4b8"/>
+  <text class="val" x="571" y="174">11</text>
+  <text class="lab" x="440" y="244">+ 14 threads (all physical cores)</text>
+  <path d="M460,220 h210 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-210 z" fill="#c4c4b8"/>
+  <text class="val" x="690" y="244">24.9</text>
+  <text class="lab" x="440" y="314">+ gate/up experts IQ3_S to Q3_K</text>
+  <path d="M460,290 h248 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-248 z" fill="#c4c4b8"/>
+  <text class="val" x="728" y="314">29.3</text>
+  <text class="lab" x="440" y="384">+ MTP speculative decoding</text>
+  <path d="M460,360 h298 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-298 z" fill="#c4c4b8"/>
+  <text class="val" x="778" y="384">35.1</text>
+  <text class="lab" x="440" y="454">+ down experts IQ4_XS to Q4_K</text>
+  <path d="M460,430 h357 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-357 z" fill="#c4c4b8"/>
+  <text class="val" x="837" y="454">42</text>
+  <text class="lab" x="440" y="524">+ batch 2048, GPU sampling</text>
+  <path d="M460,500 h383 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-383 z" fill="#c4c4b8"/>
+  <text class="val" x="863" y="524">45</text>
+  <text class="lab" x="440" y="594">+ P/E-core balancing patch</text>
+  <path d="M460,570 h460 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-460 z" fill="#257de0"/>
+  <text class="valb" x="940" y="594">54</text>
+  <line x1="36" y1="636" x2="1284" y2="636" stroke="#c9c9c9" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text class="lab" x="440" y="678">Code edits: + short n-gram drafts</text>
+  <path d="M460,654 h684 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-684 z" fill="#8db8ea"/>
+  <text class="valb" x="1164" y="678">80</text>
+  <text class="note" x="36" y="774">Plain writing about 5x faster than the first setup, about 68% of the theoretical ceiling.</text>
+  <text class="note" x="36" y="806">Code edits reach 80 tok/s: n-gram drafts copy text the model has already seen. RTX 4060 Laptop (8 GB), Balanced mode.</text>
+</svg>
