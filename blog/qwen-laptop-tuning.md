@@ -18,7 +18,6 @@
 <li><a href="#windows-paging">The slowdown that was Windows, not the CPU</a></li>
 <li><a href="#hot-experts">Hot experts on the GPU, and a bug in my own cache</a></li>
 <li><a href="#handoff">The GPU was waiting at every handoff</a></li>
-<li><a href="#other-quant">A better quantization, measured</a></li>
 <li><a href="#setups">The five setups I actually use</a></li>
 <li><a href="#dead-ends">What didn't work</a></li>
 <li><a href="#lessons">A few things I learned</a></li>
@@ -51,7 +50,7 @@ The cost is the back-and-forth: for each of those 35 layers, the GPU sends the h
 
 ## How I measured
 
-Run-to-run noise on a laptop was 5–30% depending on temperature, open apps and the power mode, so every change ran as control, candidate, control in the same session, with medians of at least six samples. I computed a bandwidth ceiling first (bytes read per token divided by memory bandwidth, about 75–84 tokens/s with two MTP drafts), and checked quality with KL divergence against the unmodified model plus a needle-in-a-haystack test.
+Lenovo Legion laptops have three power modes, switched with Fn+Q: Quiet, Balanced (the default) and Performance. They set how much power the CPU and GPU may draw and how hard the fans run. Unless I say otherwise, the numbers here are in Balanced, the mode I actually use day to day. By the end, Performance mode barely changed the results ([why](#setups)). Run-to-run noise on a laptop was 5–30% depending on temperature, open apps and the power mode, so every change ran as control, candidate, control in the same session, with medians of at least six samples. I computed a bandwidth ceiling first (bytes read per token divided by memory bandwidth, about 75–84 tokens/s with two MTP drafts), and checked quality with KL divergence against the unmodified model plus a needle-in-a-haystack test.
 
 Later I added a code-editing benchmark (rewrite a 234-line Python file with small changes, and edit one function), because speculative drafting moves code edits and plain writing in opposite directions.
 
@@ -134,12 +133,6 @@ A third patch queues the next GPU step behind a tiny "gate" kernel while the CPU
 
 What's left of a token is mostly hardware: about 13 ms of GPU work and 10 ms of CPU experts running close to the RAM's bandwidth. The last ~2 ms is Qwen4 reading rows of an 11 GB n-gram table from the SSD at the start of each token when they aren't cached, which only more free RAM would fix.
 
-<a id="other-quant"></a>
-
-## A better quantization, measured
-
-IST Austria's DAS Lab published a Qwen4 GGUF made with their GSQ-RCO method, which claims no loss against the full-precision model on hard benchmarks. On my 30-task coding benchmark it scored 82% / 91% (thinking off / on) against 79% / 89% for my converted file, a gap within noise on 30 tasks, and its perplexity on my test text was slightly worse. Its experts are all `IQ` formats, though, so full-file edits ran at about 40 tokens/s instead of 63–68. For code edits on this laptop, the CPU-friendly format still wins.
-
 <a id="setups"></a>
 
 ## The five setups I actually use
@@ -173,6 +166,7 @@ With Firefox open, `start-qwen` peaks at about 15 GB of RAM in use (24 GB commit
 - **Using 7 of Qwen4's 8 experts per token:** about 15% faster and a KL divergence of only 0.033, but the coding benchmark fell from 79% / 89% to 71% / 77%.
 - **Low reasoning effort on Qwen4:** 83% vs 89% on the coding benchmark, for only 18% less time.
 - **Hot experts plus MTP drafting:** at 64K nothing fits, and at 32K the cache shrinks to 700 MB and loses to both alternatives.
+- **A different 3-bit Qwen4 file**, IST Austria's DAS Lab GGUF made with their GSQ-RCO method, which claims no loss against the full-precision model: about the same on my coding benchmark (82% / 91% against 79% / 89% for my file, within noise on 30 tasks), but full-file edits ran at about 40 tokens/s instead of 63–68, because all its experts are `IQ` formats.
 - **Reading Qwen4's n-gram table later in each token:** the gap between tokens is about 2 ms, mostly cold rows of an 11 GB table read from the SSD. Hiding that wait added a handoff and made it 6% slower overall.
 
 <a id="lessons"></a>
@@ -191,3 +185,8 @@ With Firefox open, `start-qwen` peaks at about 15 GB of RAM in use (24 GB commit
 All the scripts, the patches and the raw measurements are here:
 
 [github.com/adixg/qwen_laptop_tuning](https://github.com/adixg/qwen_laptop_tuning)
+
+The converted models are on Hugging Face:
+
+- [Qwen4-35B-A3B, K-quant experts](https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF)
+- [Qwen3.6-35B-A3B, K-quant experts](https://huggingface.co/nanashix74/Qwen3.6-35B-A3B-UD-IQ4_XS-Kquant-experts-GGUF)
