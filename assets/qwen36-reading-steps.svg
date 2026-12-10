@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 520" width="1320" height="520" role="img" aria-labelledby="t d">
+  <title id="t">Qwen3.6-35B-A3B prompt reading: about 350 to about 1,300-1,400 tokens/s</title>
+  <desc id="d">Prompt-reading speed on a 12K-token prompt for Qwen3.6-35B-A3B after each change: about 350 tokens per second with the default 512-token batch, about 900 with a 2,048-token batch, about 1,200 with a 3,072-token batch and an 8-bit KV cache, and about 1,300 to 1,400 with the CPU experts in private memory.</desc>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; }
+    .title { font-size: 28px; }
+    .sub, .note { font-size: 20px; fill: #666666; }
+    .lab { font-size: 20px; text-anchor: end; }
+    .val { font-size: 20px; }
+    .valb { font-size: 20px; font-weight: 700; }
+  </style>
+  <rect width="1320" height="520" fill="#ffffff"/>
+  <text class="title" x="36" y="52">Qwen3.6 prompt reading: about 350 to 1,300+ tokens/s</text>
+  <text class="sub" x="36" y="92">Reading a 12K-token prompt after each change, tokens/s (each bar includes the changes above it)</text>
+  <line x1="470" y1="130" x2="470" y2="450" stroke="#c9c9c9" stroke-width="2"/>
+  <text class="lab" x="450" y="174">Batch 512 (llama.cpp default)</text>
+  <path d="M470,150 h164 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-164 z" fill="#c4c4b8"/>
+  <text class="val" x="654" y="174">~350</text>
+  <text class="lab" x="450" y="254">+ batch 2,048</text>
+  <path d="M470,230 h428 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-428 z" fill="#c4c4b8"/>
+  <text class="val" x="918" y="254">~900</text>
+  <text class="lab" x="450" y="334">+ batch 3,072, 8-bit KV cache</text>
+  <path d="M470,310 h572 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-572 z" fill="#c4c4b8"/>
+  <text class="val" x="1062" y="334">~1,200</text>
+  <text class="lab" x="450" y="414">+ private memory (--load-mode none)</text>
+  <path d="M470,390 h640 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-640 z" fill="#257de0"/>
+  <text class="valb" x="1129" y="414">~1,300–1,400</text>
+  <text class="note" x="36" y="474">llama.cpp copies the CPU-side experts to the GPU once per batch, so bigger batches mean fewer copies.</text>
+  <text class="note" x="36" y="506">Bars from separate sessions, each against its own control. RTX 4060 Laptop (8 GB), Balanced mode, 64K context.</text>
+</svg>

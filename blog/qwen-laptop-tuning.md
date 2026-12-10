@@ -11,6 +11,7 @@
 <li><a href="#constraint">The constraint: 8 GB of VRAM</a></li>
 <li><a href="#measuring">How I measured</a></li>
 <li><a href="#steps">The speed-up, step by step</a></li>
+<li><a href="#reading">Prompt reading: fewer, bigger copies</a></li>
 <li><a href="#formats">Expert formats: the CPU was unpacking, not waiting</a></li>
 <li><a href="#patch">A small llama.cpp patch for P- and E-cores</a></li>
 <li><a href="#ngram">Code edits: short n-gram drafts nearly doubled them</a></li>
@@ -24,9 +25,9 @@
 </ol>
 </nav>
 
-I wanted a local coding model I could actually use on my laptop, with Firefox still open. I started at about 11 tokens/s with Qwen3.6-35B-A3B in its first setup and ended at about 50 tokens/s of plain writing and around 80 tokens/s when the model edits code, with prompt reading around 1,200 tokens/s at a 64K context. The part I didn't expect was how often I was looking in the wrong place.
+I wanted a local coding model I could actually use on my laptop, with Firefox still open. I started at about 11 tokens/s with Qwen3.6-35B-A3B in its first setup and ended at about 50 tokens/s of plain writing and around 80 tokens/s when the model edits code, with prompt reading around 1,300 tokens/s at a 64K context. The part I didn't expect was how often I was looking in the wrong place.
 
-Where it ended up (Balanced power mode, Firefox open, llama.cpp b12651 for Qwen3.6 and b12973 for Qwen4):
+Where it ended up (Balanced power mode, Firefox open):
 
 | Setup | Plain writing | Full-file code edit | Prompt reading | Context |
 | --- | --- | --- | --- | --- |
@@ -34,7 +35,7 @@ Where it ended up (Balanced power mode, Firefox open, llama.cpp b12651 for Qwen3
 | Qwen4-35B-A3B | 33–37 tok/s | 65–79 tok/s | 1,000–1,180 tok/s | 64K |
 | Qwen4-35B-A3B, hot experts on the GPU | 30–37 tok/s | 97–117 tok/s | 900–1,120 tok/s | 64K |
 
-Each row was measured in one session. Code-edit ranges in later tables come from other sessions on other days, so they differ by a few tokens/s.
+Code-edit ranges in later tables differ by a few tokens/s.
 
 The plain Qwen4 setup gets about 11% more on code edits from the handoff patch [described below](#handoff), and [the five setups](#setups) I use day to day are listed near the end.
 
@@ -64,7 +65,21 @@ Later I added a code-editing benchmark (rewrite a 234-line Python file with smal
 
 <figure class="blog-figure"><img src="../assets/qwen36-speed-steps.svg?v=1" alt="Bar chart of Qwen3.6-35B-A3B writing speed after each change, from 11 tokens per second in the first setup to 54 with all changes, and 80 on code edits with n-gram drafting"><figcaption>Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060 Laptop, 8 GB).</figcaption></figure>
 
-The biggest jump was giving the CPU experts every physical core. Everything after that was smaller, measured steps. Prompt reading improved separately: llama.cpp copies the CPU-side experts to the GPU once per batch, so raising the batch from 512 to 3,072 tokens took it from about 350 to about 1,200 tokens/s. That only fit at 64K context after switching the KV cache to 8 bits.
+The biggest jump was giving the CPU experts every physical core. Everything after that was smaller, measured steps. Prompt reading improved separately, through a different set of changes.
+
+<a id="reading"></a>
+
+## Prompt reading: fewer, bigger copies
+
+Coding agents send long prompts: the conversation, the files they opened, tool output. At the start of the tuning, a 12K-token prompt took about 34 seconds to read before the first word came back. Now it takes about 9.
+
+Writing and reading work differently. When the model writes, each token needs only 8 experts per layer, and the CPU computes them where they are. When it reads a prompt, llama.cpp processes hundreds of tokens at once. In my setup, it is faster to copy the CPU-side experts to the GPU and do the work there. Those copies go over PCIe at about 8 GB/s, and in my profile they took about half the reading time. llama.cpp copies the experts once per batch, so a bigger batch means fewer copies for the same prompt.
+
+Raising the batch from llama.cpp's default of 512 tokens to 2,048 took reading from about 350 to about 900 tokens/s. A 3,072-token batch got it to about 1,200, but its working buffers only fit in 8 GB at 64K context after I switched the KV cache to 8 bits. The last step was the private-memory fix from [the Windows section](#windows-paging): reducing page faults during the copies gave about 20% more in same-session tests. The final setup reached about 1,300–1,400 tokens/s in a separate session.
+
+<figure class="blog-figure"><img src="../assets/qwen36-reading-steps.svg?v=1" alt="Bar chart of Qwen3.6-35B-A3B prompt-reading speed on a 12K-token prompt: about 350 tokens per second with the default 512-token batch, about 900 with a 2,048-token batch, about 1,200 with a 3,072-token batch and an 8-bit KV cache, and about 1,300 to 1,400 with the CPU experts in private memory"><figcaption>Figure 2: Prompt-reading speed after each change on Qwen3.6-35B-A3B. Bars come from separate sessions, each measured against its own control.</figcaption></figure>
+
+Qwen4 followed the same path and reads at about 1,000–1,200 tokens/s with a 4,096-token batch. I also tried a patch that copied the next layer's experts while the GPU computed the current one. It gave +8% with free RAM but −7% with a browser open, so I dropped it.
 
 <a id="formats"></a>
 
@@ -125,7 +140,7 @@ llama.cpp can only put whole layers of experts on the GPU, but a few experts in 
 
 On the same 30-task benchmark, the hot-expert build scored 78.9% with thinking off and 88.9% with thinking on, against 78.9% and 85.6% for the plain build. I saw no drop on this benchmark.
 
-<figure class="blog-figure"><img src="../assets/qwen4-code-edit-steps.svg?v=1" alt="Bar chart of Qwen4 full-file code-edit speed: about 34 tokens per second for the stock file, about 72 with converted experts, the patch and n-gram drafts, and about 107 with hot experts on the GPU"><figcaption>Figure 2: Full-file code-edit speed on Qwen4-35B-A3B after each change.</figcaption></figure>
+<figure class="blog-figure"><img src="../assets/qwen4-code-edit-steps.svg?v=1" alt="Bar chart of Qwen4 full-file code-edit speed: about 34 tokens per second for the stock file, about 72 with converted experts, the patch and n-gram drafts, and about 107 with hot experts on the GPU"><figcaption>Figure 3: Full-file code-edit speed on Qwen4-35B-A3B after each change.</figcaption></figure>
 
 Coding agents also switch between conversations: a side request for a title or a helper task pushes the main conversation out of the GPU, and coming back meant re-reading it, about 10 seconds per 10,000 tokens. llama.cpp's answer, a prompt cache in RAM, crashed the server on 24 GB. Two server slots sharing one KV pool fixed it instead: returning now takes 0.4 seconds, for 350 MB of extra VRAM. Qwen3.6 got the same treatment (8.4 seconds down to 0.4) at the cost of one more expert layer on the CPU.
 
@@ -165,7 +180,6 @@ With Firefox open, `start-qwen` peaks at about 15 GB of RAM in use (24 GB commit
 
 - **llama.cpp's MoE expert cache in its default, self-updating mode** (`--moe-cache-mib`, 256 MB to 2.5 GB): no gain at any size, and prompt reading got 10–20% slower, because it kept swapping experts in and out. Filling it once from a usage profile and freezing it is what worked (above).
 - **"All experts in RAM plus a 2.5 GB GPU cache"**, a popular recipe for 8 GB cards: about half the speed of a plain layer split with 3-bit experts.
-- **Overlapping the next layer's expert copy with compute**, a second patch I wrote: +8% prompt reading with free RAM, −7% with a browser open.
 - **Higher process priority, MTP draft confidence thresholds, one-token MTP drafts:** no gain or slower.
 - **Locking the most-used experts in RAM** (`VirtualLock`, 4–8 GB): halved the disk reads but gave only 5–10%. The real fix was the private-memory flag above.
 - **2-bit experts:** about 45 tokens/s of writing, but KL divergence 0.177 and perplexity +6% after converting them to `Q2_K`. Not worth it for coding.
