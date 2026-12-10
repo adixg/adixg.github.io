@@ -182,10 +182,6 @@ With Firefox open, `start-qwen` peaks at about 15 GB of RAM in use (24 GB commit
 - **Benchmark the setup you actually use.** One slot and no drafting hid a real bug.
 - **A small KL divergence can still cost real points.** 0.033 looked harmless and cost 8–12 points on coding.
 
-All the scripts, the patches and the raw measurements are here:
-
-[github.com/adixg/qwen_laptop_tuning](https://github.com/adixg/qwen_laptop_tuning)
-
 The converted models are on Hugging Face:
 
 - [Qwen4-35B-A3B, K-quant experts](https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF)
