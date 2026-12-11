@@ -112,6 +112,19 @@ hr { border: 0; border-top: 1px dashed var(--purple); }
 .project-console { min-height: 190px; padding: 16px; border: 2px inset var(--purple); color: var(--purple); background: repeating-linear-gradient(0deg,var(--bg) 0,var(--bg) 3px,var(--deep-purple) 4px); display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; box-shadow: inset 0 0 28px var(--deep-purple); }
 .project-console b { color: var(--cream); font-size: 1.45rem; line-height: 1.05; text-shadow: 2px 2px var(--deep-purple); }
 .project-console span { color: var(--gold); font-size: .72rem; line-height: 1.5; }
+.benchmark-card { gap: 12px; justify-content: flex-start; }
+.benchmark-title { color: var(--cream); font-size: 1rem; letter-spacing: .04em; }
+.benchmark-legend { display: flex; flex-wrap: wrap; gap: 12px; }
+.project-console .benchmark-legend span { color: var(--cream); font-size: .62rem; }
+.benchmark-legend i { display: inline-block; width: 12px; height: 6px; vertical-align: middle; }
+.benchmark-chart { display: grid; gap: 11px; }
+.benchmark-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; color: var(--cream); font-size: .72rem; }
+.benchmark-heading span { color: var(--gold); font-size: inherit; white-space: nowrap; }
+.benchmark-track { display: grid; gap: 3px; margin-top: 5px; }
+.benchmark-track i { display: block; height: 6px; }
+.benchmark-before { background: #756e7e; }
+.benchmark-after { background: var(--purple); box-shadow: 0 0 7px var(--deep-purple); }
+.project-console .benchmark-caption { color: var(--purple); font-size: .62rem; }
 .project-links { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 8px; }
 .project-links a { padding: 7px; border: 1px outset var(--purple); background: var(--deep-purple); text-align: center; }
 

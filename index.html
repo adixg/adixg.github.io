@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Aditya Ghosh - ML systems and AI engineer pursuing an MS in Computer Science at Georgia Tech.">
   <title>Aditya Ghosh | ML Systems &amp; AI Engineer</title>
-  <link rel="stylesheet" href="css/styles.css?v=30">
+  <link rel="stylesheet" href="css/styles.css?v=31">
 </head>
 <body id="top">
 <div class="site-shell">
@@ -99,10 +99,25 @@
             </div>
           </article>
           <article class="visual-project cost-model-project">
-            <a class="project-console" href="blog/qwen-laptop-tuning.html" aria-label="Read the 35B model on an 8 GB laptop GPU technical post">
-              <small>LLAMA.CPP // RTX 4060 LAPTOP 8 GB</small>
-              <b>35B MOE<br>ON AN 8 GB<br>LAPTOP GPU</b>
-              <span>11 &rarr; 50+ TOK/S<br>CODE EDITS ~80 TOK/S<br>P/E-CORE PATCH</span>
+            <a class="project-console benchmark-card" href="blog/qwen-laptop-tuning.html" aria-label="Read the Qwen3.6 laptop tuning post. Writing improved from 26.4 to 50.8 tokens per second, code edits from 26.6 to 74.5, and prompt reading from 376 to 1,287.">
+              <small>QWEN3.6 35B // RTX 4060 8 GB</small>
+              <strong class="benchmark-title">BEFORE / AFTER TUNING</strong>
+              <div class="benchmark-legend" aria-hidden="true"><span><i class="benchmark-before"></i> DEFAULT</span><span><i class="benchmark-after"></i> TUNED</span></div>
+              <div class="benchmark-chart" aria-hidden="true">
+                <div class="benchmark-row">
+                  <div class="benchmark-heading"><strong>WRITING</strong><span>26.4 &rarr; 50.8</span></div>
+                  <div class="benchmark-track"><i class="benchmark-before" style="width:52%"></i><i class="benchmark-after" style="width:100%"></i></div>
+                </div>
+                <div class="benchmark-row">
+                  <div class="benchmark-heading"><strong>CODE EDITS</strong><span>26.6 &rarr; 74.5</span></div>
+                  <div class="benchmark-track"><i class="benchmark-before" style="width:36%"></i><i class="benchmark-after" style="width:100%"></i></div>
+                </div>
+                <div class="benchmark-row">
+                  <div class="benchmark-heading"><strong>PROMPT READING</strong><span>376 &rarr; 1,287</span></div>
+                  <div class="benchmark-track"><i class="benchmark-before" style="width:29%"></i><i class="benchmark-after" style="width:100%"></i></div>
+                </div>
+              </div>
+              <span class="benchmark-caption">TOKENS/SEC · ROWS SCALED SEPARATELY</span>
             </a>
             <div>
               <p class="project-kicker">LLM INFERENCE · PERFORMANCE ENGINEERING</p>
