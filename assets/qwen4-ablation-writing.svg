@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 576" width="1180" height="576" role="img" aria-labelledby="t d">
   <title id="t">What each change did for Qwen4-35B-A3B: writing</title>
   <desc id="d">Writing speed ×1.45 against current llama.cpp defaults (27.5 to 39.9 tokens/s). Writing (llama-bench tg128): Stock file, llama.cpp defaults 27.5, + private memory 29.8, + all 14 cores 29.7, + K-quant experts 33.7, + P/E-core patch 36.8, + GPU-CPU handoff patch 39.9</desc>
-  <style>text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; } .title { font-size: 28px; } .sub, .note { font-size: 19px; fill: #666666; } .lab { font-size: 18px; text-anchor: end; } .val { font-size: 17px; } .valb { font-size: 17px; font-weight: 700; } .ph { font-size: 20px; font-weight: 600; }</style>
-  <rect width="1180" height="576" fill="#ffffff"/>
+  <style>text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #f1ebdd; } .title { font-size: 28px; } .sub, .note { font-size: 19px; fill: #b99adc; } .lab { font-size: 18px; text-anchor: end; } .val { font-size: 17px; } .valb { font-size: 17px; font-weight: 700; } .ph { font-size: 20px; font-weight: 600; }.val, .valb { fill: #d9bd75; } .title { fill: #f1ebdd; font-weight: 700; } .ph { fill: #d9bd75; }</style>
+  <rect width="1180" height="576" fill="#0a0812"/>
   <text class="title" x="36" y="52">What each change did for Qwen4-35B-A3B: writing</text>
   <text class="sub" x="36" y="88">Writing speed ×1.45 against current llama.cpp defaults (27.5 to 39.9 tokens/s)</text>
   <text class="lab" x="380" y="172">Stock file, llama.cpp defaults</text>
@@ -12,18 +12,18 @@
   <text class="lab" x="380" y="356">+ P/E-core patch</text>
   <text class="lab" x="380" y="402">+ GPU-CPU handoff patch</text>
   <text class="ph" x="396" y="128">Writing (llama-bench tg128)</text>
-  <line x1="396" y1="142" x2="396" y2="418" stroke="#c9c9c9" stroke-width="2"/>
-  <path d="M396,150 h137 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-137 z" fill="#c4c4b8"/>
+  <line x1="396" y1="142" x2="396" y2="418" stroke="#47315f" stroke-width="2"/>
+  <path d="M396,150 h137 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-137 z" fill="#756e7e"/>
   <text class="val" x="545" y="171">27.5</text>
-  <path d="M396,196 h149 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-149 z" fill="#c4c4b8"/>
+  <path d="M396,196 h149 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-149 z" fill="#756e7e"/>
   <text class="val" x="557" y="217">29.8</text>
-  <path d="M396,242 h149 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-149 z" fill="#c4c4b8"/>
+  <path d="M396,242 h149 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-149 z" fill="#756e7e"/>
   <text class="val" x="557" y="263">29.7</text>
-  <path d="M396,288 h169 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-169 z" fill="#c4c4b8"/>
+  <path d="M396,288 h169 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-169 z" fill="#756e7e"/>
   <text class="val" x="577" y="309">33.7</text>
-  <path d="M396,334 h185 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-185 z" fill="#c4c4b8"/>
+  <path d="M396,334 h185 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-185 z" fill="#756e7e"/>
   <text class="val" x="593" y="355">36.8</text>
-  <path d="M396,380 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#257de0"/>
+  <path d="M396,380 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#b99adc"/>
   <text class="valb" x="609" y="401">39.9</text>
   <text class="note" x="36" y="456">llama-bench tg128, 5 repetitions, each step measured forward and in reverse order, mean shown.</text>
   <text class="note" x="36" y="486">Private memory goes first here: with memory-mapped weights, Windows paging made writing vary by up to ±35%.</text>

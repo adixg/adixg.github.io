@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 714" width="1180" height="714" role="img" aria-labelledby="t d">
   <title id="t">What each change did for Qwen4-35B-A3B: code edits and prompt reading</title>
   <desc id="d">Full-file code edits ×2.2 (×2.9 with hot experts). Prompt reading reached ×3.2 at the private-memory step, before later changes. Full-file code edit: Stock file, llama.cpp defaults 27.7, + all 14 cores 27.3, + K-quant experts 29.9, + P/E-core patch 29.9, + batch 4,096 31.1, + private memory 33.7, + short n-gram drafts 56.2, + GPU-CPU handoff patch 62.1, or: hot experts on the GPU 80.4; Prompt reading (12K): Stock file, llama.cpp defaults 342, + all 14 cores 332, + K-quant experts 294, + P/E-core patch 310, + batch 4,096 885, + private memory 1,104, + short n-gram drafts 848, + GPU-CPU handoff patch 927, or: hot experts on the GPU 866</desc>
-  <style>text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; } .title { font-size: 28px; } .sub, .note { font-size: 19px; fill: #666666; } .lab { font-size: 18px; text-anchor: end; } .val { font-size: 17px; } .valb { font-size: 17px; font-weight: 700; } .ph { font-size: 20px; font-weight: 600; }</style>
-  <rect width="1180" height="714" fill="#ffffff"/>
+  <style>text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #f1ebdd; } .title { font-size: 28px; } .sub, .note { font-size: 19px; fill: #b99adc; } .lab { font-size: 18px; text-anchor: end; } .val { font-size: 17px; } .valb { font-size: 17px; font-weight: 700; } .ph { font-size: 20px; font-weight: 600; }.val, .valb { fill: #d9bd75; } .title { fill: #f1ebdd; font-weight: 700; } .ph { fill: #d9bd75; }</style>
+  <rect width="1180" height="714" fill="#0a0812"/>
   <text class="title" x="36" y="52">What each change did for Qwen4-35B-A3B: code edits and prompt reading</text>
   <text class="sub" x="36" y="88">Code edits ×2.2 (×2.9 with hot experts); prompt reading ×3.2 at private-memory step</text>
   <text class="lab" x="380" y="172">Stock file, llama.cpp defaults</text>
@@ -15,44 +15,44 @@
   <text class="lab" x="380" y="494">+ GPU-CPU handoff patch</text>
   <text class="lab" x="380" y="540">or: hot experts on the GPU</text>
   <text class="ph" x="396" y="128">Full-file code edit</text>
-  <line x1="396" y1="142" x2="396" y2="556" stroke="#c9c9c9" stroke-width="2"/>
-  <path d="M396,150 h67 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-67 z" fill="#c4c4b8"/>
+  <line x1="396" y1="142" x2="396" y2="556" stroke="#47315f" stroke-width="2"/>
+  <path d="M396,150 h67 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-67 z" fill="#756e7e"/>
   <text class="val" x="475" y="171">27.7</text>
-  <path d="M396,196 h66 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-66 z" fill="#c4c4b8"/>
+  <path d="M396,196 h66 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-66 z" fill="#756e7e"/>
   <text class="val" x="474" y="217">27.3</text>
-  <path d="M396,242 h72 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-72 z" fill="#c4c4b8"/>
+  <path d="M396,242 h72 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-72 z" fill="#756e7e"/>
   <text class="val" x="480" y="263">29.9</text>
-  <path d="M396,288 h72 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-72 z" fill="#c4c4b8"/>
+  <path d="M396,288 h72 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-72 z" fill="#756e7e"/>
   <text class="val" x="480" y="309">29.9</text>
-  <path d="M396,334 h75 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-75 z" fill="#c4c4b8"/>
+  <path d="M396,334 h75 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-75 z" fill="#756e7e"/>
   <text class="val" x="483" y="355">31.1</text>
-  <path d="M396,380 h82 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-82 z" fill="#c4c4b8"/>
+  <path d="M396,380 h82 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-82 z" fill="#756e7e"/>
   <text class="val" x="490" y="401">33.7</text>
-  <path d="M396,426 h139 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-139 z" fill="#c4c4b8"/>
+  <path d="M396,426 h139 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-139 z" fill="#756e7e"/>
   <text class="val" x="547" y="447">56.2</text>
-  <path d="M396,472 h154 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-154 z" fill="#c4c4b8"/>
+  <path d="M396,472 h154 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-154 z" fill="#756e7e"/>
   <text class="val" x="562" y="493">62.1</text>
-  <path d="M396,518 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#257de0"/>
+  <path d="M396,518 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#b99adc"/>
   <text class="valb" x="609" y="539">80.4</text>
   <text class="ph" x="726" y="128">Prompt reading (12K)</text>
-  <line x1="726" y1="142" x2="726" y2="556" stroke="#c9c9c9" stroke-width="2"/>
-  <path d="M726,150 h60 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-60 z" fill="#c4c4b8"/>
+  <line x1="726" y1="142" x2="726" y2="556" stroke="#47315f" stroke-width="2"/>
+  <path d="M726,150 h60 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-60 z" fill="#756e7e"/>
   <text class="val" x="798" y="171">342</text>
-  <path d="M726,196 h58 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-58 z" fill="#c4c4b8"/>
+  <path d="M726,196 h58 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-58 z" fill="#756e7e"/>
   <text class="val" x="796" y="217">332</text>
-  <path d="M726,242 h51 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-51 z" fill="#c4c4b8"/>
+  <path d="M726,242 h51 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-51 z" fill="#756e7e"/>
   <text class="val" x="789" y="263">294</text>
-  <path d="M726,288 h54 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-54 z" fill="#c4c4b8"/>
+  <path d="M726,288 h54 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-54 z" fill="#756e7e"/>
   <text class="val" x="792" y="309">310</text>
-  <path d="M726,334 h160 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-160 z" fill="#c4c4b8"/>
+  <path d="M726,334 h160 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-160 z" fill="#756e7e"/>
   <text class="val" x="898" y="355">885</text>
-  <path d="M726,380 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#c4c4b8"/>
+  <path d="M726,380 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#756e7e"/>
   <text class="val" x="939" y="401">1,104</text>
-  <path d="M726,426 h153 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-153 z" fill="#c4c4b8"/>
+  <path d="M726,426 h153 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-153 z" fill="#756e7e"/>
   <text class="val" x="891" y="447">848</text>
-  <path d="M726,472 h168 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-168 z" fill="#c4c4b8"/>
+  <path d="M726,472 h168 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-168 z" fill="#756e7e"/>
   <text class="val" x="906" y="493">927</text>
-  <path d="M726,518 h157 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-157 z" fill="#257de0"/>
+  <path d="M726,518 h157 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-157 z" fill="#b99adc"/>
   <text class="valb" x="895" y="539">866</text>
   <text class="note" x="36" y="594">Each step measured twice, forward and reverse order; mean shown. Tokens/s.</text>
   <text class="note" x="36" y="624">The last two bars are alternatives: the handoff patch (start-qwen4) or hot experts on the GPU (start-qwen4-hot).</text>

@@ -2,30 +2,30 @@
   <title id="t">Qwen4 code-edit speed: about 34 to about 107 tokens/s</title>
   <desc id="d">Full-file code-edit speed on Qwen4-35B-A3B after each change: stock file without drafting about 34 tokens per second (31 to 38); converted experts, balancing patch and short n-gram drafts about 72 (65 to 79); hot experts on the GPU about 107 (97 to 117).</desc>
   <style>
-    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; }
+    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #f1ebdd; }
     .title { font-size: 28px; }
-    .sub, .note { font-size: 20px; fill: #666666; }
+    .sub, .note { font-size: 20px; fill: #b99adc; }
     .lab { font-size: 20px; text-anchor: end; }
     .val { font-size: 20px; }
     .valb { font-size: 20px; font-weight: 700; }
-    .rng { font-size: 17px; fill: #666666; }
-  </style>
-  <rect width="1320" height="520" fill="#ffffff"/>
+    .rng { font-size: 17px; fill: #b99adc; }
+  .val, .valb { fill: #d9bd75; } .title { fill: #f1ebdd; font-weight: 700; } .ph { fill: #d9bd75; }</style>
+  <rect width="1320" height="520" fill="#0a0812"/>
   <text class="title" x="36" y="52">Qwen4 code edits: about 34 to about 107 tokens/s</text>
-  <text class="sub" x="36" y="92">Full-file code-edit speed after each change, tokens/s (each bar includes the changes above it)</text>
+  <text class="sub" x="36" y="92">Full-file code-edit speed after each change, tokens/s</text>
   <!-- axis: x0 = 460, 1 tok/s = 6.6 px -->
-  <line x1="460" y1="130" x2="460" y2="420" stroke="#c9c9c9" stroke-width="2"/>
+  <line x1="460" y1="130" x2="460" y2="420" stroke="#47315f" stroke-width="2"/>
   <!-- bar 1: 34 -->
   <text class="lab" x="440" y="178">Stock Unsloth file, no drafting</text>
-  <path d="M460,154 h220 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-220 z" fill="#c4c4b8"/>
+  <path d="M460,154 h220 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-220 z" fill="#756e7e"/>
   <text class="val" x="696" y="178">34 <tspan class="rng">(31-38)</tspan></text>
   <!-- bar 2: 72 -->
   <text class="lab" x="440" y="268">+ K-quant experts, patch, n-gram drafts</text>
-  <path d="M460,244 h471 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-471 z" fill="#c4c4b8"/>
+  <path d="M460,244 h471 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-471 z" fill="#756e7e"/>
   <text class="val" x="947" y="268">72 <tspan class="rng">(65-79)</tspan></text>
   <!-- bar 3: 107 -->
   <text class="lab" x="440" y="358">+ hot experts on the GPU (start-qwen4-hot)</text>
-  <path d="M460,334 h702 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-702 z" fill="#257de0"/>
+  <path d="M460,334 h702 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-702 z" fill="#b99adc"/>
   <text class="valb" x="1178" y="358">107 <tspan class="rng" font-weight="400">(97-117)</tspan></text>
   <text class="note" x="36" y="462">Same-session runs, Balanced power mode, Firefox open. Plain writing stayed at about 30-37 tok/s throughout.</text>
   <text class="note" x="36" y="494">Coding benchmark with hot experts: 78.9% / 88.9% (thinking off / on) vs 78.9% / 85.6% before.</text>

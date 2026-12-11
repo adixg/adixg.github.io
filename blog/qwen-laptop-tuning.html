@@ -136,7 +136,7 @@ Index
 <p><a id="steps"></a></p>
 <h2 id="the-speed-up-step-by-step">The speed-up, step by step</h2>
 <figure class="blog-figure">
-<img src="../assets/qwen36-speed-steps.svg?v=1" alt="Bar chart of Qwen3.6-35B-A3B writing speed after each change, from 11 tokens per second in the first setup to 54 with all changes, and 80 on code edits with n-gram drafting">
+<img src="../assets/qwen36-speed-steps.svg?v=2" alt="Bar chart of Qwen3.6-35B-A3B writing speed after each change, from 11 tokens per second in the first setup to 54 with all changes, and 80 on code edits with n-gram drafting">
 <figcaption>
 Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060 Laptop, 8 GB).
 </figcaption>
@@ -148,7 +148,7 @@ Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060 Laptop, 8
 <p>Writing and reading work differently. When the model writes, each token needs only 8 experts per layer, and the CPU computes them where they are. When it reads a prompt, llama.cpp processes hundreds of tokens at once. In my setup, it is faster to copy the CPU-side experts to the GPU and do the work there. Those copies go over PCIe at about 8 GB/s, and in my profile they took about half the reading time. llama.cpp copies the experts once per batch, so a bigger batch means fewer copies for the same prompt.</p>
 <p>Raising the batch from llama.cpp’s default of 512 tokens to 2,048 took reading from about 350 to about 900 tokens/s. A 3,072-token batch got it to about 1,200, but its working buffers only fit in 8 GB at 64K context after I switched the KV cache to 8 bits. The last step was the private-memory fix from <a href="#windows-paging">the Windows section</a>, which reduced page faults during the copies. The final setup reached about 1,300–1,400 tokens/s. The <a href="#ablation">ablation below</a> shows a smaller gain from that last step in its measurements.</p>
 <figure class="blog-figure">
-<img src="../assets/qwen36-reading-steps.svg?v=1" alt="Bar chart of Qwen3.6-35B-A3B prompt-reading speed on a 12K-token prompt: about 350 tokens per second with the default 512-token batch, about 900 with a 2,048-token batch, about 1,200 with a 3,072-token batch and an 8-bit KV cache, and about 1,300 to 1,400 with the CPU experts in private memory">
+<img src="../assets/qwen36-reading-steps.svg?v=2" alt="Bar chart of Qwen3.6-35B-A3B prompt-reading speed on a 12K-token prompt: about 350 tokens per second with the default 512-token batch, about 900 with a 2,048-token batch, about 1,200 with a 3,072-token batch and an 8-bit KV cache, and about 1,300 to 1,400 with the CPU experts in private memory">
 <figcaption>Figure 2: Prompt-reading speed after each change on Qwen3.6-35B-A3B. Bars come from separate sessions, each measured against its own control.</figcaption>
 </figure>
 <p>Qwen4 followed the same path and reads at about 1,000–1,200 tokens/s with a 4,096-token batch. I also tried a patch that copied the next layer’s experts while the GPU computed the current one. It gave +8% with free RAM but −7% with a browser open, so I dropped it.</p>
@@ -220,7 +220,7 @@ Figure 1: Writing speed after each change on Qwen3.6-35B-A3B (RTX 4060 Laptop, 8
 <p>llama.cpp can only put whole layers of experts on the GPU, but a few experts in every layer do most of the work. I recorded which experts Qwen4 used on coding prompts, kept the 1,334 busiest in a 1.9 GB GPU cache, and freed their copies in RAM so the setup still fits beside a browser. Full-file code edits went from 65–79 to 97–117 tokens/s, and plain writing stayed the same. It didn’t help Qwen3.6, whose experts are bigger and whose drafting module already takes the spare VRAM.</p>
 <p>On the same 30-task benchmark, the hot-expert build scored 78.9% with thinking off and 88.9% with thinking on, against 78.9% and 85.6% for the plain build. I saw no drop on this benchmark.</p>
 <figure class="blog-figure">
-<img src="../assets/qwen4-code-edit-steps.svg?v=1" alt="Bar chart of Qwen4 full-file code-edit speed: about 34 tokens per second for the stock file, about 72 with converted experts, the patch and n-gram drafts, and about 107 with hot experts on the GPU">
+<img src="../assets/qwen4-code-edit-steps.svg?v=2" alt="Bar chart of Qwen4 full-file code-edit speed: about 34 tokens per second for the stock file, about 72 with converted experts, the patch and n-gram drafts, and about 107 with hot experts on the GPU">
 <figcaption>
 Figure 3: Full-file code-edit speed on Qwen4-35B-A3B after each change.
 </figcaption>
@@ -305,7 +305,7 @@ from 26.6 to 74.5, and reading a 12K-token prompt from 376 to 1,287.
 Using all 14 cores barely changed the result here: the current default
 already uses them.</p>
 <figure class="blog-figure">
-<img src="../assets/qwen36-ablation.svg?v=1" alt="Qwen3.6 benchmark across nine cumulative steps. Writing rises from 26.4 to 50.8 tokens per second, full-file edits from 26.6 to 74.5, and prompt reading from 376 to 1,287.">
+<img src="../assets/qwen36-ablation.svg?v=2" alt="Qwen3.6 benchmark across nine cumulative steps. Writing rises from 26.4 to 50.8 tokens per second, full-file edits from 26.6 to 74.5, and prompt reading from 376 to 1,287.">
 <figcaption>
 Figure 4: Qwen3.6 writing, full-file edits, and 12K prompt reading
 against current defaults.
@@ -316,7 +316,7 @@ Private memory comes first because memory-mapped runs varied by up to
 35%; the final writing result was 39.9 tokens/s against 27.5 at the
 starting setup.</p>
 <figure class="blog-figure">
-<img src="../assets/qwen4-ablation-writing.svg?v=1" alt="Qwen4 writing benchmark across six cumulative steps, from 27.5 to 39.9 tokens per second.">
+<img src="../assets/qwen4-ablation-writing.svg?v=2" alt="Qwen4 writing benchmark across six cumulative steps, from 27.5 to 39.9 tokens per second.">
 <figcaption>
 Figure 5: Qwen4 writing speed against current defaults, measured with
 llama-bench.
@@ -330,7 +330,7 @@ and 866. Reading dipped in one of the two runs at each of the drafting
 and handoff steps, so I wouldn’t draw a firm conclusion about those
 dips.</p>
 <figure class="blog-figure">
-<img src="../assets/qwen4-ablation-edits-reading.svg?v=1" alt="Qwen4 code-edit and 12K prompt-reading benchmarks across tuning steps. Code edits rise from 27.7 to 62.1 tokens per second with the handoff patch or 80.4 with hot experts. Prompt reading reaches 1,104 before the later steps; the two alternatives measure 927 and 866.">
+<img src="../assets/qwen4-ablation-edits-reading.svg?v=2" alt="Qwen4 code-edit and 12K prompt-reading benchmarks across tuning steps. Code edits rise from 27.7 to 62.1 tokens per second with the handoff patch or 80.4 with hot experts. Prompt reading reaches 1,104 before the later steps; the two alternatives measure 927 and 866.">
 <figcaption>
 Figure 6: Qwen4 code edits and prompt reading. The last two rows are
 alternative setups.
