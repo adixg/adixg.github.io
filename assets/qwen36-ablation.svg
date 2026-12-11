@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1396 684" width="1396" height="684" role="img" aria-labelledby="t d">
+  <title id="t">What each change did for Qwen3.6-35B-A3B</title>
+  <desc id="d">Writing ×1.9, full-file code edits ×2.8, prompt reading ×3.4 against current llama.cpp defaults. Writing: Stock file, llama.cpp defaults 26.4, + all 14 cores 26.8, + K-quant experts 35.8, + MTP drafts (2) 41.5, + batch 2,048, GPU sampling 45.5, + P/E-core patch 49.5, + batch 3,072, 8-bit KV cache 50.2, + MTP 3 + short n-gram drafts 44.5, + private memory 50.8; Full-file code edit: Stock file, llama.cpp defaults 26.6, + all 14 cores 27.1, + K-quant experts 36.6, + MTP drafts (2) 49.3, + batch 2,048, GPU sampling 54.0, + P/E-core patch 60.4, + batch 3,072, 8-bit KV cache 60.9, + MTP 3 + short n-gram drafts 75.8, + private memory 74.5; Prompt reading (12K): Stock file, llama.cpp defaults 376, + all 14 cores 375, + K-quant experts 379, + MTP drafts (2) 370, + batch 2,048, GPU sampling 980, + P/E-core patch 970, + batch 3,072, 8-bit KV cache 1,224, + MTP 3 + short n-gram drafts 1,200, + private memory 1,287</desc>
+  <style>text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #191919; } .title { font-size: 28px; } .sub, .note { font-size: 19px; fill: #666666; } .lab { font-size: 18px; text-anchor: end; } .val { font-size: 17px; } .valb { font-size: 17px; font-weight: 700; } .ph { font-size: 20px; font-weight: 600; }</style>
+  <rect width="1396" height="684" fill="#ffffff"/>
+  <text class="title" x="36" y="52">What each change did for Qwen3.6-35B-A3B</text>
+  <text class="sub" x="36" y="88">Writing ×1.9, full-file code edits ×2.8, prompt reading ×3.4 against current llama.cpp defaults</text>
+  <text class="lab" x="380" y="172">Stock file, llama.cpp defaults</text>
+  <text class="lab" x="380" y="218">+ all 14 cores</text>
+  <text class="lab" x="380" y="264">+ K-quant experts</text>
+  <text class="lab" x="380" y="310">+ MTP drafts (2)</text>
+  <text class="lab" x="380" y="356">+ batch 2,048, GPU sampling</text>
+  <text class="lab" x="380" y="402">+ P/E-core patch</text>
+  <text class="lab" x="380" y="448">+ batch 3,072, 8-bit KV cache</text>
+  <text class="lab" x="380" y="494">+ MTP 3 + short n-gram drafts</text>
+  <text class="lab" x="380" y="540">+ private memory</text>
+  <text class="ph" x="396" y="128">Writing</text>
+  <line x1="396" y1="142" x2="396" y2="556" stroke="#c9c9c9" stroke-width="2"/>
+  <path d="M396,150 h103 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-103 z" fill="#c4c4b8"/>
+  <text class="val" x="511" y="171">26.4</text>
+  <path d="M396,196 h104 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-104 z" fill="#c4c4b8"/>
+  <text class="val" x="512" y="217">26.8</text>
+  <path d="M396,242 h140 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-140 z" fill="#c4c4b8"/>
+  <text class="val" x="548" y="263">35.8</text>
+  <path d="M396,288 h163 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-163 z" fill="#c4c4b8"/>
+  <text class="val" x="571" y="309">41.5</text>
+  <path d="M396,334 h180 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-180 z" fill="#c4c4b8"/>
+  <text class="val" x="588" y="355">45.5</text>
+  <path d="M396,380 h196 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-196 z" fill="#c4c4b8"/>
+  <text class="val" x="604" y="401">49.5</text>
+  <path d="M396,426 h199 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-199 z" fill="#c4c4b8"/>
+  <text class="val" x="607" y="447">50.2</text>
+  <path d="M396,472 h176 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-176 z" fill="#c4c4b8"/>
+  <text class="val" x="584" y="493">44.5</text>
+  <path d="M396,518 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#257de0"/>
+  <text class="valb" x="609" y="539">50.8</text>
+  <text class="ph" x="726" y="128">Full-file code edit</text>
+  <line x1="726" y1="142" x2="726" y2="556" stroke="#c9c9c9" stroke-width="2"/>
+  <path d="M726,150 h68 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-68 z" fill="#c4c4b8"/>
+  <text class="val" x="806" y="171">26.6</text>
+  <path d="M726,196 h69 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-69 z" fill="#c4c4b8"/>
+  <text class="val" x="807" y="217">27.1</text>
+  <path d="M726,242 h95 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-95 z" fill="#c4c4b8"/>
+  <text class="val" x="833" y="263">36.6</text>
+  <path d="M726,288 h129 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-129 z" fill="#c4c4b8"/>
+  <text class="val" x="867" y="309">49.3</text>
+  <path d="M726,334 h142 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-142 z" fill="#c4c4b8"/>
+  <text class="val" x="880" y="355">54.0</text>
+  <path d="M726,380 h159 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-159 z" fill="#c4c4b8"/>
+  <text class="val" x="897" y="401">60.4</text>
+  <path d="M726,426 h161 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-161 z" fill="#c4c4b8"/>
+  <text class="val" x="899" y="447">60.9</text>
+  <path d="M726,472 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#c4c4b8"/>
+  <text class="val" x="939" y="493">75.8</text>
+  <path d="M726,518 h197 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-197 z" fill="#257de0"/>
+  <text class="valb" x="935" y="539">74.5</text>
+  <text class="ph" x="1056" y="128">Prompt reading (12K)</text>
+  <line x1="1056" y1="142" x2="1056" y2="556" stroke="#c9c9c9" stroke-width="2"/>
+  <path d="M1056,150 h56 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-56 z" fill="#c4c4b8"/>
+  <text class="val" x="1124" y="171">376</text>
+  <path d="M1056,196 h56 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-56 z" fill="#c4c4b8"/>
+  <text class="val" x="1124" y="217">375</text>
+  <path d="M1056,242 h56 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-56 z" fill="#c4c4b8"/>
+  <text class="val" x="1124" y="263">379</text>
+  <path d="M1056,288 h55 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-55 z" fill="#c4c4b8"/>
+  <text class="val" x="1123" y="309">370</text>
+  <path d="M1056,334 h152 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-152 z" fill="#c4c4b8"/>
+  <text class="val" x="1220" y="355">980</text>
+  <path d="M1056,380 h151 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-151 z" fill="#c4c4b8"/>
+  <text class="val" x="1219" y="401">970</text>
+  <path d="M1056,426 h191 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-191 z" fill="#c4c4b8"/>
+  <text class="val" x="1259" y="447">1,224</text>
+  <path d="M1056,472 h187 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-187 z" fill="#c4c4b8"/>
+  <text class="val" x="1255" y="493">1,200</text>
+  <path d="M1056,518 h201 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-201 z" fill="#257de0"/>
+  <text class="valb" x="1269" y="539">1,287</text>
+  <text class="note" x="36" y="594">Each step measured twice, forward and reverse order; mean shown. Tokens/s.</text>
+  <text class="note" x="36" y="624">RTX 4060 Laptop 8 GB, i7-13650HX, 24 GB RAM, Balanced mode, Firefox open, 64K context.</text>
+</svg>
